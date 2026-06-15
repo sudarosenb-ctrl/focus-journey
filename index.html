@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>专注旅程 Focus Journey</title>
+  <meta name="theme-color" content="#2d6c73" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="专注旅程" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #f4f0e8;
+      --card: rgba(255, 255, 255, 0.78);
+      --text: #27313b;
+      --muted: #68727d;
+      --primary: #2d6c73;
+      --primary-dark: #174c53;
+      --accent: #c28a52;
+      --line: rgba(39, 49, 59, 0.12);
+      --shadow: 0 18px 45px rgba(37, 49, 56, 0.12);
+      --danger: #b4544a;
+      --success: #4f7d57;
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(194, 138, 82, 0.18), transparent 25%),
+        radial-gradient(circle at 80% 0%, rgba(45, 108, 115, 0.18), transparent 27%),
+        linear-gradient(135deg, #f7f2ea 0%, #eef2f1 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      width: min(1180px, 94vw);
+      margin: 0 auto;
+      padding: 28px 0 46px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      box-shadow: 0 12px 26px rgba(45, 108, 115, 0.24);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 14px;
+    }
+
+    .today-pill {
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.68);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      backdrop-filter: blur(14px);
+      white-space: nowrap;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero {
+      min-height: 640px;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -50px -70px auto;
+      width: 330px;
+      height: 330px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(45,108,115,0.14), transparent 62%);
+      pointer-events: none;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-title h2 {
+      font-size: 22px;
+    }
+
+    .section-title span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .task-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 16px;
+      outline: none;
+      background: rgba(255,255,255,0.75);
+      color: var(--text);
+      transition: 0.2s ease;
+    }
+
+    .task-input:focus {
+      border-color: rgba(45,108,115,0.42);
+      box-shadow: 0 0 0 4px rgba(45,108,115,0.08);
+    }
+
+    .timer-card {
+      margin-top: 24px;
+      padding: 26px;
+      border-radius: 28px;
+      background:
+        linear-gradient(160deg, rgba(255,255,255,0.82), rgba(255,255,255,0.52)),
+        linear-gradient(135deg, rgba(45,108,115,0.13), rgba(194,138,82,0.10));
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .timer-label {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .timer {
+      font-size: clamp(64px, 10vw, 106px);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quote {
+      color: var(--muted);
+      margin: 15px auto 0;
+      max-width: 460px;
+      line-height: 1.65;
+    }
+
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .chip, button {
+      border: none;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .chip {
+      padding: 12px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.74);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      transition: 0.2s ease;
+    }
+
+    .chip.active, .chip:hover {
+      background: var(--primary);
+      color: white;
+      border-color: transparent;
+    }
+
+    .custom-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .custom-row input {
+      width: 120px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      outline: none;
+      background: rgba(255,255,255,0.78);
+    }
+
+    .strict-toggle {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      justify-content: flex-end;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      padding: 15px 16px;
+      border-radius: 17px;
+      transition: 0.2s ease;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 14px 24px rgba(45,108,115,0.22);
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-secondary { background: rgba(255,255,255,0.72); color: var(--text); border: 1px solid var(--line); }
+    .btn-danger { background: rgba(180,84,74,0.1); color: var(--danger); border: 1px solid rgba(180,84,74,0.18); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .progress-wrap {
+      margin-top: 26px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(39,49,59,0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.5s ease;
+    }
+
+    .side {
+      display: grid;
+      gap: 22px;
+    }
+
+    .card {
+      padding: 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      padding: 16px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid var(--line);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .map {
+      position: relative;
+      margin-top: 18px;
+      padding: 8px 0 0 4px;
+    }
+
+    .route-line {
+      position: absolute;
+      left: 18px;
+      top: 24px;
+      bottom: 26px;
+      width: 3px;
+      background: rgba(39,49,59,0.1);
+      border-radius: 999px;
+    }
+
+    .route-fill {
+      position: absolute;
+      left: 18px;
+      top: 24px;
+      width: 3px;
+      height: 0%;
+      background: linear-gradient(180deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: height 0.45s ease;
+    }
+
+    .node {
+      position: relative;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ece8df;
+      border: 3px solid #fff;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      z-index: 1;
+      box-shadow: 0 5px 12px rgba(39,49,59,0.08);
+    }
+
+    .node.unlocked .dot {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .node.current .dot {
+      background: var(--accent);
+      color: #fff;
+      animation: pulse 1.7s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(194,138,82,0.38); }
+      70% { box-shadow: 0 0 0 12px rgba(194,138,82,0); }
+      100% { box-shadow: 0 0 0 0 rgba(194,138,82,0); }
+    }
+
+    .node-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .node-desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .badges {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .badge {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.58);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .badge.unlocked {
+      background: rgba(79,125,87,0.10);
+      border-color: rgba(79,125,87,0.25);
+      color: var(--success);
+    }
+
+    .history {
+      margin-top: 12px;
+      max-height: 150px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .install-desc {
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 8px 0 16px;
+      font-size: 14px;
+    }
+
+    .install-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .install-status {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(23,76,83,0.94);
+      color: white;
+      padding: 14px 18px;
+      border-radius: 999px;
+      box-shadow: 0 14px 28px rgba(39,49,59,0.22);
+      transition: 0.3s ease;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      header { align-items: flex-start; flex-direction: column; }
+      main { grid-template-columns: 1fr; }
+      .hero { min-height: auto; }
+      .duration-grid { grid-template-columns: repeat(2, 1fr); }
+      .actions { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">旅</div>
+        <div>
+          <h1>专注旅程</h1>
+          <p class="subtitle">每一次专注，都是一次出发。</p>
+        </div>
+      </div>
+      <div class="today-pill" id="todayText">今日</div>
+    </header>
+
+    <main>
+      <section class="panel hero">
+        <div class="section-title">
+          <div>
+            <h2>开启今天的专注</h2>
+            <span>从平江路出发，慢慢走向山塘夜色</span>
+          </div>
+        </div>
+
+        <input id="taskInput" class="task-input" placeholder="写下这次要完成的事，例如：背单词 / 做方案 / 写论文" maxlength="40" />
+
+        <div class="timer-card">
+          <p class="timer-label" id="modeLabel">准备出发</p>
+          <div class="timer" id="timer">25:00</div>
+          <p class="quote" id="quote">这一段路，只需要你安静地走完。</p>
+
+          <div class="duration-grid">
+            <button class="chip active" data-min="25">25分钟</button>
+            <button class="chip" data-min="45">45分钟</button>
+            <button class="chip" data-min="60">60分钟</button>
+            <button class="chip" data-min="90">90分钟</button>
+          </div>
+
+          <div class="custom-row">
+            <input id="customMinutes" type="number" min="1" max="180" placeholder="自定义分钟" />
+            <label class="strict-toggle">
+              <input id="strictMode" type="checkbox" /> 离开页面提醒
+            </label>
+          </div>
+
+          <div class="actions">
+            <button id="startBtn" class="btn btn-primary">开始旅程</button>
+            <button id="pauseBtn" class="btn btn-secondary" disabled>暂停</button>
+            <button id="resetBtn" class="btn btn-danger">重置</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span>本次专注进度</span>
+            <span id="sessionProgressText">0%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="sessionProgress"></div></div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel card">
+          <div class="section-title">
+            <h2>今日数据</h2>
+            <span>本地保存</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat"><strong id="todayMinutes">0</strong><span>今日分钟</span></div>
+            <div class="stat"><strong id="totalMinutes">0</strong><span>累计分钟</span></div>
+            <div class="stat"><strong id="streakDays">0</strong><span>连续天数</span></div>
+          </div>
+        </section>
+
+        <section class="panel card" id="installCard">
+          <div class="section-title">
+            <h2>安装应用</h2>
+            <span>PWA 模式</span>
+          </div>
+          <p class="install-desc">部署到 HTTPS 或 localhost 后，可以把“专注旅程”添加到桌面，并支持基础离线访问。</p>
+          <div class="install-row">
+            <button id="installBtn" class="btn btn-primary" disabled>安装到桌面</button>
+            <span class="install-status" id="pwaStatus">正在检测安装环境……</span>
+          </div>
+        </section>
+
+        <section class="panel card">
+          <div class="section-title">
+            <div>
+              <h2>苏州专注路线</h2>
+              <span id="routeText">0 / 5 节点已点亮</span>
+            </div>
+          </div>
+          <div class="map" id="routeMap">
+            <div class="route-line"></div>
+            <div class="route-fill" id="routeFill"></div>
+          </div>
+        </section>
+
+        <section class="panel card">
+          <div class="section-title">
+            <h2>护照印章</h2>
+            <span>完成目标解锁</span>
+          </div>
+          <div class="badges" id="badges"></div>
+        </section>
+
+        <section class="panel card">
+          <div class="section-title">
+            <h2>最近记录</h2>
+            <span>最多显示 5 条</span>
+          </div>
+          <div class="history" id="history"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer>Focus Journey MVP · PWA 网页应用原型 · 数据仅保存在当前浏览器</footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const routes = [
+      { min: 0, title: '平江路起点', desc: '写下今天要完成的事，开始第一段路。' },
+      { min: 25, title: '小桥流水', desc: '完成一次番茄钟，获得第一枚里程。' },
+      { min: 75, title: '评弹茶馆', desc: '累计专注 75 分钟，节奏逐渐安静下来。' },
+      { min: 150, title: '石路灯影', desc: '持续推进，学习和工作开始形成惯性。' },
+      { min: 300, title: '山塘夜色', desc: '累计 300 分钟，解锁苏州专注印章。' }
+    ];
+
+    const badges = [
+      { key: 'first', title: '初次出发', desc: '完成 1 次专注', test: s => s.sessions.length >= 1 },
+      { key: 'oneHour', title: '一小时旅人', desc: '累计 60 分钟', test: s => s.totalMinutes >= 60 },
+      { key: 'suzhou', title: '苏州印章', desc: '累计 300 分钟', test: s => s.totalMinutes >= 300 },
+      { key: 'streak3', title: '三日同行', desc: '连续 3 天专注', test: s => calcStreak(s.days) >= 3 }
+    ];
+
+    const quotes = [
+      '这一段路，只需要你安静地走完。',
+      '别急，专注会把你带到想去的地方。',
+      '手机之外，还有更大的世界。',
+      '今天多走一小段，明天就会轻一点。'
+    ];
+
+    const $ = selector => document.querySelector(selector);
+    const $$ = selector => document.querySelectorAll(selector);
+
+    const state = loadState();
+    let selectedMinutes = 25;
+    let remainingSeconds = selectedMinutes * 60;
+    let totalSessionSeconds = remainingSeconds;
+    let timerId = null;
+    let isRunning = false;
+    let isPaused = false;
+    let deferredInstallPrompt = null;
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem('focusJourneyState');
+      return raw ? JSON.parse(raw) : { totalMinutes: 0, days: {}, sessions: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem('focusJourneyState', JSON.stringify(state));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function showToast(message) {
+      const toast = $('#toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function calcStreak(days) {
+      let count = 0;
+      const cursor = new Date();
+      while (true) {
+        const key = cursor.toISOString().slice(0, 10);
+        if (!days[key] || days[key] <= 0) break;
+        count++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return count;
+    }
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function updatePwaStatus(message, canInstall = false) {
+      const status = $('#pwaStatus');
+      const button = $('#installBtn');
+      if (!status || !button) return;
+      status.textContent = message;
+      button.disabled = !canInstall;
+    }
+
+    function setupPwa() {
+      if (isStandaloneMode()) {
+        updatePwaStatus('已以桌面应用模式运行。');
+        return;
+      }
+
+      if (location.protocol === 'file:') {
+        updatePwaStatus('当前是 file:// 打开方式。请用本地服务器或部署到 HTTPS 后测试安装。');
+      } else if (!window.isSecureContext && location.hostname !== 'localhost') {
+        updatePwaStatus('当前页面不是安全环境。PWA 安装通常需要 HTTPS。');
+      } else {
+        updatePwaStatus('浏览器会在条件满足时开放安装；也可以从浏览器菜单选择“添加到主屏幕”。');
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./service-worker.js')
+            .then(() => {
+              if (!deferredInstallPrompt && !isStandaloneMode()) {
+                updatePwaStatus('离线缓存已准备好。安装入口出现后即可添加到桌面。');
+              }
+            })
+            .catch(() => {
+              updatePwaStatus('Service Worker 注册失败。请确认不是用 file:// 方式打开。');
+            });
+        });
+      } else {
+        updatePwaStatus('当前浏览器暂不支持 Service Worker。');
+      }
+
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        updatePwaStatus('可以安装了。点击按钮把它添加到桌面。', true);
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        updatePwaStatus('安装完成。下次可以从桌面图标打开。');
+        showToast('已安装到桌面。');
+      });
+    }
+
+    function render() {
+      const date = new Date();
+      $('#todayText').textContent = date.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
+      $('#timer').textContent = formatTime(remainingSeconds);
+
+      const elapsed = totalSessionSeconds - remainingSeconds;
+      const sessionPercent = totalSessionSeconds ? Math.round((elapsed / totalSessionSeconds) * 100) : 0;
+      $('#sessionProgress').style.width = `${Math.max(0, Math.min(100, sessionPercent))}%`;
+      $('#sessionProgressText').textContent = `${Math.max(0, Math.min(100, sessionPercent))}%`;
+
+      const todayMinutes = state.days[todayKey()] || 0;
+      $('#todayMinutes').textContent = todayMinutes;
+      $('#totalMinutes').textContent = state.totalMinutes;
+      $('#streakDays').textContent = calcStreak(state.days);
+
+      renderRoute();
+      renderBadges();
+      renderHistory();
+    }
+
+    function renderRoute() {
+      const routeMap = $('#routeMap');
+      routeMap.querySelectorAll('.node').forEach(n => n.remove());
+
+      const unlocked = routes.filter(r => state.totalMinutes >= r.min).length;
+      const progress = (unlocked - 1) / (routes.length - 1) * 100;
+      $('#routeFill').style.height = `${Math.max(0, Math.min(100, progress))}%`;
+      $('#routeText').textContent = `${unlocked} / ${routes.length} 节点已点亮`;
+
+      routes.forEach((node, index) => {
+        const div = document.createElement('div');
+        const isUnlocked = state.totalMinutes >= node.min;
+        const isCurrent = !isUnlocked && routes[index - 1] && state.totalMinutes >= routes[index - 1].min;
+        div.className = `node ${isUnlocked ? 'unlocked' : ''} ${isCurrent ? 'current' : ''}`;
+        div.innerHTML = `
+          <div class="dot">${isUnlocked ? '✓' : index + 1}</div>
+          <div>
+            <div class="node-title">${node.title}</div>
+            <div class="node-desc">${node.desc} ${node.min > 0 ? `｜需要累计 ${node.min} 分钟` : ''}</div>
+          </div>
+        `;
+        routeMap.appendChild(div);
+      });
+    }
+
+    function renderBadges() {
+      const box = $('#badges');
+      box.innerHTML = '';
+      badges.forEach(badge => {
+        const ok = badge.test(state);
+        const div = document.createElement('div');
+        div.className = `badge ${ok ? 'unlocked' : ''}`;
+        div.innerHTML = `<strong>${ok ? '✓ ' : '○ '}${badge.title}</strong><br><small>${badge.desc}</small>`;
+        box.appendChild(div);
+      });
+    }
+
+    function renderHistory() {
+      const box = $('#history');
+      const items = state.sessions.slice(0, 5);
+      if (!items.length) {
+        box.innerHTML = '<p class="node-desc">还没有专注记录。完成一次旅程后会出现在这里。</p>';
+        return;
+      }
+      box.innerHTML = items.map(item => `
+        <div class="history-item">
+          <span>${item.task || '未命名任务'}</span>
+          <strong>${item.minutes} 分钟</strong>
+        </div>
+      `).join('');
+    }
+
+    function setDuration(minutes) {
+      if (isRunning) return;
+      selectedMinutes = minutes;
+      remainingSeconds = minutes * 60;
+      totalSessionSeconds = remainingSeconds;
+      render();
+    }
+
+    function startTimer() {
+      if (isRunning && !isPaused) return;
+      if (!isRunning) {
+        const custom = Number($('#customMinutes').value);
+        if (custom && custom > 0) setDuration(Math.min(180, Math.max(1, custom)));
+        totalSessionSeconds = remainingSeconds;
+        $('#quote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+      }
+      isRunning = true;
+      isPaused = false;
+      $('#modeLabel').textContent = '旅程进行中';
+      $('#startBtn').textContent = '继续旅程';
+      $('#startBtn').disabled = true;
+      $('#pauseBtn').disabled = false;
+
+      timerId = setInterval(() => {
+        remainingSeconds--;
+        render();
+        if (remainingSeconds <= 0) finishSession();
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (!isRunning) return;
+      clearInterval(timerId);
+      isPaused = true;
+      $('#modeLabel').textContent = '已暂停';
+      $('#startBtn').disabled = false;
+      $('#pauseBtn').disabled = true;
+      showToast('旅程已暂停，准备好后可以继续。');
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      isRunning = false;
+      isPaused = false;
+      remainingSeconds = selectedMinutes * 60;
+      totalSessionSeconds = remainingSeconds;
+      $('#modeLabel').textContent = '准备出发';
+      $('#startBtn').textContent = '开始旅程';
+      $('#startBtn').disabled = false;
+      $('#pauseBtn').disabled = true;
+      render();
+    }
+
+    function finishSession() {
+      clearInterval(timerId);
+      const minutes = Math.round(totalSessionSeconds / 60);
+      const task = $('#taskInput').value.trim();
+      const key = todayKey();
+      state.totalMinutes += minutes;
+      state.days[key] = (state.days[key] || 0) + minutes;
+      state.sessions.unshift({ task, minutes, at: new Date().toISOString() });
+      state.sessions = state.sessions.slice(0, 30);
+      saveState();
+      showToast(`专注完成！获得 ${minutes} 里程。`);
+      isRunning = false;
+      isPaused = false;
+      remainingSeconds = selectedMinutes * 60;
+      totalSessionSeconds = remainingSeconds;
+      $('#modeLabel').textContent = '旅程完成';
+      $('#startBtn').textContent = '开始下一段';
+      $('#startBtn').disabled = false;
+      $('#pauseBtn').disabled = true;
+      render();
+    }
+
+    $$('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        $$('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        $('#customMinutes').value = '';
+        setDuration(Number(chip.dataset.min));
+      });
+    });
+
+    $('#customMinutes').addEventListener('input', () => {
+      if (isRunning) return;
+      const value = Number($('#customMinutes').value);
+      if (value > 0) {
+        $$('.chip').forEach(c => c.classList.remove('active'));
+        setDuration(Math.min(180, Math.max(1, value)));
+      }
+    });
+
+    $('#startBtn').addEventListener('click', startTimer);
+    $('#pauseBtn').addEventListener('click', pauseTimer);
+    $('#resetBtn').addEventListener('click', resetTimer);
+    $('#installBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) {
+        showToast('当前浏览器还没有开放安装入口，可尝试菜单里的“添加到主屏幕”。');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        updatePwaStatus('正在安装，请按浏览器提示完成。');
+      } else {
+        updatePwaStatus('已取消安装。需要时可再次点击安装。', true);
+      }
+      deferredInstallPrompt = null;
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isRunning && $('#strictMode').checked) {
+        showToast('你离开了页面，旅程还在继续。');
+      }
+    });
+
+    window.addEventListener('beforeunload', event => {
+      if (isRunning && $('#strictMode').checked) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    });
+
+    setupPwa();
+    render();
+  </script>
+</body>
+</html>
